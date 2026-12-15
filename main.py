@@ -1,5 +1,6 @@
 import os
 import joblib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -646,6 +647,18 @@ if selected_menu == "Beranda":
         )
 
     st.markdown("")
+    with st.expander("Alur pengerjaan pipeline"):
+        st.markdown(
+            """
+1. **Pengumpulan & Target Biner:** Memuat `student-mat.csv` (395 siswa, 33 kolom) dan membentuk label `target = 1` jika `G3 ≥ 10` (Lulus) serta `0` jika `G3 < 10` (Tidak Lulus).
+2. **Pencegahan Data Leakage:** Menghapus fitur nilai periode `G1` dan `G2` (serta kolom target `G3` dan `target`) agar model hanya memakai 30 fitur awal demografis, akademik, dan perilaku.
+3. **Encoding & Stratified Split:** Menerapkan `pd.get_dummies(drop_first=True)` lalu membagi data menjadi train/test (`80:20`, `stratify=y`, `random_state=42`).
+4. **Robust Scaling:** Menstandarisasi fitur numerik/ordinal yang miring (`absences`, `failures`, `traveltime`, `Dalc`, `Walc`) menggunakan `RobustScaler` berbasis median dan IQR.
+5. **Pelatihan & Evaluasi Model:** Melatih `SGDClassifier` (`loss='log_loss'`, `penalty='l1'`, `alpha=0.01`, `class_weight='balanced'`) dan mengevaluasi dengan `Log-Loss`, `Macro F1-Score`, `ROC-AUC`, serta `Confusion Matrix`.
+            """
+        )
+
+    st.markdown("")
     with st.expander("Tentang dataset & aturan preprocessing (Option B)"):
         st.markdown(
             """
@@ -715,8 +728,27 @@ elif selected_menu == "Dataset":
             st.bar_chart(avg_study)
 
         st.markdown("**Distribusi Ketidakhadiran (`absences`) — Alasan Penggunaan `RobustScaler`**")
-        abs_counts = df["absences"].value_counts().sort_index()
-        st.bar_chart(abs_counts)
+        abs_bins = [-1, 0, 5, 15, df["absences"].max() + 1]
+        abs_labels = ["0 hari", "1–5 hari", "6–15 hari", "> 15 hari (Outlier)"]
+        abs_groups = (
+            pd.cut(df["absences"], bins=abs_bins, labels=abs_labels)
+            .value_counts()
+            .reindex(abs_labels)
+        )
+        fig_pie, ax_pie = plt.subplots(figsize=(5.5, 4.0))
+        pie_colors = ["#93c5fd", "#60a5fa", "#2563eb", "#1e3a8a"]
+        ax_pie.pie(
+            abs_groups.values,
+            labels=abs_groups.index,
+            autopct="%1.1f%%",
+            startangle=90,
+            colors=pie_colors,
+            wedgeprops={"edgecolor": "#ffffff", "linewidth": 1.5},
+        )
+        ax_pie.set_title("Proporsi Ketidakhadiran Siswa (N = 395)")
+        ax_pie.axis("equal")
+        st.pyplot(fig_pie, use_container_width=False)
+        plt.close(fig_pie)
 
         if os.path.exists(FIG_1_PATH):
             st.markdown("---")
@@ -940,6 +972,14 @@ elif selected_menu == "Evaluasi Model":
             """,
             unsafe_allow_html=True,
         )
+
+    st.markdown("")
+    st.info(
+        "**Catatan Metodologi (Early-Warning Setup):** Evaluasi ini dilakukan **tanpa fitur `G1` dan `G2`** "
+        "agar model dapat mendeteksi risiko kelulusan sejak awal semester sebelum nilai periode tercatat. "
+        "Model yang menyertakan `G1` dan `G2` umumnya mencatat akurasi dan F1 lebih tinggi (~87%–90%), "
+        "namun bergantung hampir sepenuhnya pada nilai ujian sebelumnya dibandingkan indikator perilaku siswa."
+    )
 
     st.markdown("")
 
