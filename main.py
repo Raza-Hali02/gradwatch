@@ -490,6 +490,10 @@ def preprocess_single_row(
     return row_encoded.reindex(columns=feature_cols, fill_value=0)
 
 
+def go_to_prediksi():
+    st.session_state["nav_page"] = "Prediksi"
+
+
 # ==============================================================================
 # 4. INITIALIZE STATE & LOAD RESOURCES
 # ==============================================================================
@@ -568,9 +572,12 @@ if selected_menu == "Beranda":
 
     col_cta1, col_cta2, col_cta3 = st.columns([1.2, 1, 1.2])
     with col_cta2:
-        if st.button("Coba di menu Prediksi", type="primary", use_container_width=True):
-            st.session_state["nav_page"] = "Prediksi"
-            st.rerun()
+        st.button(
+            "Coba di menu Prediksi",
+            type="primary",
+            use_container_width=True,
+            on_click=go_to_prediksi,
+        )
 
     st.markdown("")
     st.markdown(
