@@ -549,6 +549,14 @@ with st.sidebar:
         "Hanya untuk deteksi dini akademik (G3 ≥ 10 = Lulus), "
         "bukan penilaian akhir mutlak."
     )
+    st.markdown("---")
+    st.caption("**Dibuat oleh:**")
+    st.caption(
+        "ARANZA HAZHEMI LANARIN<br>"
+        "DINAR RAIHAN PRATAMA<br>"
+        "AHMAD AFANDI — NIM: 241011401725",
+        unsafe_allow_html=True,
+    )
 
 
 # ==============================================================================
@@ -1052,3 +1060,6 @@ st.markdown(
     '<div class="app-footer">© 2026 GradWatch (Streamlit + Scikit-Learn).</div>',
     unsafe_allow_html=True,
 )
+```[cite: 7]
+
+Commit this to `main` on GitHub and Streamlit Cloud will update the left sidebar automatically.
