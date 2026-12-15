@@ -554,7 +554,7 @@ with st.sidebar:
     st.caption(
         "ARANZA HAZHEMI LANARIN<br>"
         "DINAR RAIHAN PRATAMA<br>"
-        "AHMAD AFANDI — NIM: 241011401725",
+        "AHMAD AFANDI <br>",
         unsafe_allow_html=True,
     )
 
